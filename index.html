@@ -711,10 +711,12 @@
       transition: transform .55s var(--ease), box-shadow .55s var(--ease);
     }
 
-    .play-btn:hover {
+    .play-btn:enabled:hover {
       transform: translateY(-2px) scale(1.04);
       box-shadow: 0 26px 50px rgba(227, 134, 144, .38);
     }
+
+    .play-btn:disabled { opacity: .55; cursor: default; }
 
     .play-btn svg { width: 22px; height: 22px; }
 
@@ -1357,9 +1359,9 @@
             </div>
 
             <div class="player-title">
-              <small id="mainTag">Tema del podcast</small>
-              <h3 id="mainTitle">Así empezó todo…</h3>
-              <p id="mainDesc">Conversaciones, entrevistas y videos para dar voz a los estudiantes, destacar talentos, discutir temas importantes y fortalecer el sentido de comunidad dentro de la escuela.</p>
+              <small id="mainTag">Comunidad escolar</small>
+              <h3 id="mainTitle">Conociendo a Isabella Gómez</h3>
+              <p id="mainDesc">Conoce a Isabella M. Gómez, presidenta de la clase graduanda 2026. Hablamos de su experiencia como líder estudiantil, sus metas y cómo representa a los estudiantes de University Gardens.</p>
             </div>
           </div>
 
@@ -1367,9 +1369,9 @@
             <div class="player-row">
               <div class="meta-group">
                 <small>Podcast destacado</small>
-                <strong id="mainMeta">Así empezó todo… · tema inicial</strong>
+                <strong id="mainMeta">Conociendo a Isabella Gómez · Comunidad escolar</strong>
               </div>
-              <button class="play-btn" id="heroPlayBtn" aria-label="Reproducir o pausar">
+              <button class="play-btn" id="heroPlayBtn" aria-label="Ver Conociendo a Isabella Gómez en YouTube">
                 <svg id="heroPlayIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5-10-6.5z"></path></svg>
               </button>
             </div>
@@ -1417,33 +1419,28 @@
       </div>
 
       <div class="episodes-grid">
-        <article class="episode-card reveal active" data-id="1" data-title="Así empezó todo…" data-tag="Vida escolar" data-duration="12 min" data-youtube="https://www.youtube.com" data-desc="..." data-icon="graduation">
+        <article class="episode-card reveal active" data-id="1" data-title="Conociendo a Isabella Gómez" data-tag="Comunidad escolar" data-duration="34:11" data-youtube="https://youtu.be/yuXNLcLA0pk" data-icon="graduation">
           <div class="episode-head">
-            <div class="episode-type">University en Vivo Ep. 1 </div>
-            <div class="episode-duration">12 min</div>
+            <div class="episode-type">University en Vivo Ep. 1</div>
+            <div class="episode-duration">34:11</div>
           </div>
-          <h4>Así empezó todo…</h4>
-          <p>Bienvenidos al primer episodio de University en Vivo 🎙️ En este episodio nos presentamos, hablamos sobre lo que queremos lograr con este proyecto y comenzamos a conocernos mejor con dinámicas como “¿quién es más probable que…?” 👀</p>
+          <h4>Conociendo a Isabella Gómez</h4>
+          <p>Conoce a Isabella M. Gómez, presidenta de la clase graduanda 2026. Hablamos de su experiencia como líder estudiantil, sus metas y cómo representa a los estudiantes de University Gardens.</p>
           <div class="episode-footer">
             <span class="episode-label">Seleccionado</span>
-            <button class="mini-play" aria-label="Reproducir Así empezó todo…">
+            <button class="mini-play" aria-label="Ver Conociendo a Isabella Gómez en YouTube">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5-10-6.5z"></path></svg>
             </button>
           </div>
         </article>
 
-        <article class="episode-card reveal" data-id="2" data-title="Conciendo a Isabella Gómez: Presidenta 2026" data-tag="Comunidad escolar" data-duration="10 min" data-youtube="https://www.youtube.com" data-desc="..." data-icon="graduation">
+        <article class="episode-card reveal" data-id="2" data-title="Tati Limbres" data-tag="Entrevista" data-icon="mic">
           <div class="episode-head">
-            <div class="episode-type">UNIVERSITY EN VIVO EP. 2</div>
-            <div class="episode-duration">40min</div>
+            <div class="episode-type">University en Vivo Ep. 2</div>
           </div>
-          <h4>Conciendo a Isabella Gómez: Presidenta 2026</h4>
-          <p>En este episodio podrás disfrutar y conocer más a fondo sobre Isabella M. Gómez, presidenta de la clase graduanda 2026. Hablamos sobre su experiencia como líder estudiantil, sus metas, responsabilidades y el trabajo que realiza para representar a los estudiantes y aportar a la comunidad de University Gardens.</p>
+          <h4>Tati Limbres</h4>
           <div class="episode-footer">
-            <span class="episode-label">Escuchar episodio</span>
-            <button class="mini-play" aria-label="Reproducir Conciendo a Isabella Gómez: Presidenta 2026">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5-10-6.5z"></path></svg>
-            </button>
+            <span class="episode-label">Próximamente</span>
           </div>
         </article>
 
@@ -1660,18 +1657,33 @@
       return `${mins}:${secs}`;
     }
 
+    function updateEpisodeLabels(playing) {
+      cards.forEach(card => {
+        const label = card.querySelector('.episode-label');
+        if (!card.dataset.youtube) {
+          label.textContent = 'Próximamente';
+        } else if (card.dataset.id === activeId) {
+          label.textContent = playing ? 'Reproduciendo' : 'Seleccionado';
+        } else {
+          label.textContent = 'Escuchar episodio';
+        }
+      });
+    }
+
     function setEpisode(card, autoplay = true) {
       activeId = card.dataset.id;
-      cards.forEach(c => {
-        c.classList.toggle('active', c === card);
-        const label = c.querySelector('.episode-label');
-        label.textContent = c === card ? (isPlaying && autoplay ? 'Reproduciendo' : 'Seleccionado') : 'Escuchar episodio';
-      });
+      cards.forEach(c => c.classList.toggle('active', c === card));
+      updateEpisodeLabels(isPlaying && autoplay);
 
       mainTitle.textContent = card.dataset.title;
       mainTag.textContent = card.dataset.tag;
-      mainDesc.textContent = card.dataset.desc;
-      mainMeta.textContent = `${card.dataset.title} · tema inicial`; 
+      mainDesc.textContent = card.dataset.desc ?? card.querySelector('p')?.textContent ?? '';
+      const videoAvailable = Boolean(card.dataset.youtube);
+      mainMeta.textContent = `${card.dataset.title} · ${videoAvailable ? card.dataset.tag : 'Próximamente'}`;
+      heroPlayBtn.disabled = !videoAvailable;
+      heroPlayBtn.setAttribute('aria-label', videoAvailable
+        ? `Ver ${card.dataset.title} en YouTube`
+        : `${card.dataset.title} · Próximamente`);
 
       const iconMarkup = icons[card.dataset.icon] || icons.mic;
       mainIcon.innerHTML = iconMarkup;
@@ -1686,7 +1698,7 @@
         audio.play().then(() => {
           isPlaying = true;
           setPlayIcon(true);
-          cards.forEach(c => c.querySelector('.episode-label').textContent = c.dataset.id === activeId ? 'Reproduciendo' : 'Escuchar episodio');
+          updateEpisodeLabels(true);
         }).catch(() => {
           isPlaying = false;
           setPlayIcon(false);
@@ -1712,7 +1724,7 @@
         });
       }
 
-      cards.forEach(c => c.querySelector('.episode-label').textContent = c.dataset.id === activeId ? (isPlaying ? 'Reproduciendo' : 'Seleccionado') : 'Escuchar episodio');
+      updateEpisodeLabels(isPlaying);
     }
 
     cards.forEach(card => {
@@ -1720,7 +1732,7 @@
     // Si clickeó el botón de play, ir a YouTube
     if (e.target.closest('.mini-play')) {
       const url = card.dataset.youtube;
-      if (url) window.open(url, '_blank');
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
       return;
     }
     const sameCard = card.dataset.id === activeId;
@@ -1732,7 +1744,7 @@
     heroPlayBtn.addEventListener('click', () => {
   const activeCard = cards.find(c => c.dataset.id === activeId);
   const url = activeCard?.dataset.youtube;
-  if (url) window.open(url, '_blank');
+  if (url) window.open(url, '_blank', 'noopener,noreferrer');
 });
 
     audio.addEventListener('loadedmetadata', () => {
@@ -1749,19 +1761,19 @@
     audio.addEventListener('pause', () => {
       isPlaying = false;
       setPlayIcon(false);
-      cards.forEach(c => c.querySelector('.episode-label').textContent = c.dataset.id === activeId ? 'Seleccionado' : 'Escuchar episodio');
+      updateEpisodeLabels(false);
     });
 
     audio.addEventListener('play', () => {
       isPlaying = true;
       setPlayIcon(true);
-      cards.forEach(c => c.querySelector('.episode-label').textContent = c.dataset.id === activeId ? 'Reproduciendo' : 'Escuchar episodio');
+      updateEpisodeLabels(true);
     });
 
     audio.addEventListener('ended', () => {
       isPlaying = false;
       setPlayIcon(false);
-      cards.forEach(c => c.querySelector('.episode-label').textContent = c.dataset.id === activeId ? 'Seleccionado' : 'Escuchar episodio');
+      updateEpisodeLabels(false);
     });
 
     heroProgressBar.addEventListener('click', (e) => {
